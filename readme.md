@@ -53,8 +53,8 @@ import it in `assets/front.scss`:
 {link :Backend:Page:}
 ```
 
-The menu item comes from `Backend/Page/5.menu.neon` with
-[Backend UI](https://github.com/drago-ex/project-backend-ui). Pages are created, edited, deleted, filtered and
+The menu item comes from `Backend/Page/PageMenu.php` (a `MenuProvider`) of
+[Drago UI](https://github.com/drago-ex/drago-ui). Pages are created, edited, deleted, filtered and
 sorted in a datagrid. A page has a title, content, slug, meta description, status (draft or published) and
 "Show in the menu" with its position. A slug whose address already belongs to another page of the site (`admin`,
 `sign`, `en`…) is refused.

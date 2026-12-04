@@ -8,8 +8,8 @@ are in `composer.json`.
 - `migrations/001_page.sql`: `static_page` (slug unique, title, description, content, status draft/published,
   `in_menu`, `menu_position`).
 - `resources/app/Model/Page`: `PageRepository` (published pages for the front), `PageSlugs`, `PageMenu`.
-- `resources/app/Presentation/Backend/Page`: `PagePresenter`, `Component/Page` (`PageControl`, `Page.latte`),
-  `5.menu.neon`, `acl.neon`, `Translate/cs.neon`.
+- `resources/app/Presentation/Backend/Page`: `PagePresenter`, `Component/Page` (`PageControl`, `page.latte`),
+  `PageMenu` (the `MenuProvider` of drago-ui, item `page`, section `content`, order 50), `acl.neon`, `Translate/cs.neon`.
 - `resources/app/Presentation/Front/Page`: `PagePresenter`, `PageRouter`, `8.conf.neon`, `acl.neon`.
 - `tests/`: Nette Tester without a database.
 
@@ -28,7 +28,10 @@ are in `composer.json`.
   highlighted code), so the template prints it with `|noescape`. `8.conf.neon` registers `TexyExtension` as
   `texy` (other packages register the same entry); `PageControl` takes the toolbar and the preview from
   `Drago\Texy\TexyToolbar`.
-- The form fields are listed in `Page.latte`, so a new field must be added there too. The form is a full-screen
+- `BaseControl` uses the `Dialog` trait of drago-ui: `getDialogId()` gives `$offcanvasId`/`$modalId` of the
+  widgets `@dialog-offcanvas`/`@dialog-modal`, `openOffcanvas()`/`openModal()` open them after a signal,
+  `closeDialogs()` closes them.
+- The form fields are listed in `page.latte`, so a new field must be added there too. The form is a full-screen
   offcanvas with two columns: title and content left (`col-lg-8`), cards right (`col-lg-4`, no headings): status;
   `in_menu` + `menu_position`; slug + description. Buttons are in the `offcanvas-actions` bar of compostrap (the cards are `card border-0 bg-body-tertiary`, without a shadow). Nothing is hidden in
   tabs or accordions, so a field with an error stays visible.

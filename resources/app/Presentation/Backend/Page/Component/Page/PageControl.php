@@ -48,7 +48,7 @@ class PageControl extends BaseControl
 	public function render(): void
 	{
 		$template = $this->createRender();
-		$template->setFile(__DIR__ . '/Page.latte');
+		$template->setFile(__DIR__ . '/page.latte');
 		$template->render();
 	}
 
@@ -186,7 +186,9 @@ class PageControl extends BaseControl
 			PageEntity::StatusPublished => 'Published',
 		])
 			->setDefaultValue(PageEntity::StatusDraft)
-			->setRequired('Please select status.');
+			->setRequired('Please select status.')
+			// without the privilege publish the status is only shown; processPageForm() keeps it
+			->setDisabled(!$this->isAllowed('publish'));
 
 		$form->addCheckbox(PageValues::InMenu, 'Show in the menu');
 
@@ -260,8 +262,16 @@ class PageControl extends BaseControl
 	}
 
 
+	/** @throws Exception */
 	private function processPageForm(Form $form, PageValues $values): void
 	{
+		// without the privilege publish a new page is a draft and an edited one keeps its status
+		if (!$this->isAllowed('publish')) {
+			$values->status = (int) $values->id > 0
+				? $this->pageRepository->table->get((int) $values->id)->record()->status ?? PageEntity::StatusDraft
+				: PageEntity::StatusDraft;
+		}
+
 		try {
 			$message = (int) $values->id > 0 ? 'Update successful.' : 'Insert successful.';
 
@@ -272,7 +282,7 @@ class PageControl extends BaseControl
 			$this->addRedraw($this->snippetMessage);
 
 			$form->reset();
-			$this->closeComponent();
+			$this->closeDialogs();
 			$this['dataGrid']->redrawDataGrid();
 
 		} catch (\Throwable $e) {

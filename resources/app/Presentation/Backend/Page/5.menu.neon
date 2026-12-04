@@ -1,5 +1,0 @@
-# Item of the administration menu of drago-ex/project-backend-ui (without it the parameter is unused; the key lets a later file extend it).
-parameters:
-	sidebar:
-		Content:
-			page: {title: Static pages, link: 'Page:', icon: bi bi-file-earmark-text bell}

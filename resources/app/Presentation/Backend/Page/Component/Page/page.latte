@@ -1,20 +1,20 @@
 {templateType App\Presentation\Backend\Page\Component\BaseTemplate}
-{embed '../../../../Accessory/Widget/@offcanvas.latte', offcanvasId: $offcanvasId, size: '100vw'}
-	{block title}{_'Manage page'}{/block}
+{varType App\Presentation\Backend\Page\Component\Page\PageControl $control}
+{embed '../../../../Accessory/Widget/@dialog-offcanvas.latte', id: $offcanvasId, size: '100vw'}
+	{block title}{='Manage page'|translate}{/block}
 	{block body}
 		{snippet offcanvas}
 			{embed '../../../../Accessory/Widget/@form.latte', class: 'ajax', name: 'page', najaHistory: 'off'}
-				{import '../../../../Accessory/Widget/@dismiss-button.latte'}
+				{import '../../../../Accessory/Widget/@dialog-dismiss.latte'}
 				{block form}
-					{* the text of the page on the left, its settings in cards on the right; nothing is hidden,
-					   so every error is visible, and the buttons stay at the bottom while the content scrolls *}
+					{* The page form keeps all errors visible and its action bar fixed while content scrolls. *}
 					<div class="col-lg-8">
 						<div class="row g-3">
 							{include input, name: 'title'}
 							{* the height follows the window, so the whole form fits without scrolling the page *}
 							<div class="col-12 form-error">
-								{label content, class => 'form-label fw-semibold' /}
-								{input content, class => 'form-control', style => 'height: calc(100dvh - 22rem); min-height: 14rem'}
+								{label content, class: 'form-label fw-semibold' /}
+								{input content, class: 'form-control', style: 'height: calc(100dvh - 22rem); min-height: 14rem'}
 							</div>
 						</div>
 					</div>
@@ -51,7 +51,7 @@
 
 					{* the buttons stay at the bottom of the offcanvas while the form scrolls (offcanvas-actions of compostrap) *}
 					<div class="col-12 offcanvas-actions">
-						{include buttonDismiss, type: 'offcanvas'}
+						{include dismiss-button, type: 'offcanvas'}
 						{include submit, name: 'send'}
 					</div>
 				{/block}
@@ -60,8 +60,8 @@
 	{/block}
 {/embed}
 
-{embed '../../../../Accessory/Widget/@modal.latte', modalId: $modalId, options: [theme: 'danger', confirm: true]}
-	{block title}{_'Confirm delete'}{/block}
+{embed '../../../../Accessory/Widget/@dialog-modal.latte', id: $modalId, theme: 'danger', confirm: true}
+	{block title}{='Confirm delete'|translate}{/block}
 	{block body}
 		{snippet content}
 			{include '../@modal-body.latte'}
@@ -76,10 +76,10 @@
 
 {embed '../@datagrid-heading.latte', addButton: $control->isAllowed('edit')}
 	{block title}
-		{_'Static pages'}
+		{='Static pages'|translate}
 	{/block}
 	{block subtitle}
-		{_'Manage the pages of the website and their place in the menu.'}
+		{='Manage the pages of the website and their place in the menu.'|translate}
 	{/block}
 {/embed}
 
