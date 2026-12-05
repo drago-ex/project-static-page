@@ -43,7 +43,8 @@
 
 # descriptions of the privileges (permissionLabels in acl.neon)
 "Published page": "Zobrazení publikované stránky"
-"Managing pages (adding and editing)": "Správa stránek (přidání a úprava)"
+"Adding pages": "Přidávání stránek"
+"Editing pages": "Úprava stránek"
 "Deleting pages": "Mazání stránek"
 "Publishing pages (and taking them back to drafts)": "Publikování stránek (a jejich vracení mezi koncepty)"
 "Exporting pages to CSV": "Export stránek do CSV"

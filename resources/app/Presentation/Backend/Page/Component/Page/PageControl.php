@@ -14,9 +14,15 @@ use Drago\Datagrid\DataGrid;
 use Drago\Datagrid\Exception\InvalidColumnException;
 use Drago\Datagrid\Exception\InvalidConfigurationException;
 use Drago\Form\Autocomplete;
-use Drago\Permission\Access;
+use Drago\Permission\Add;
+use Drago\Permission\Edit;
+use Drago\Permission\Privilege;
+use Drago\Permission\View;
 use Drago\Texy\TexyToolbar;
+use Nette\Application\Attributes\Persistent;
 use Nette\Application\Attributes\Requires;
+use Nette\Application\BadRequestException;
+use Nette\Application\ForbiddenRequestException;
 use Nette\Application\InvalidPresenterException;
 use Nette\Application\IPresenterFactory;
 use Nette\Application\UI\Form;
@@ -29,8 +35,17 @@ use Nette\Routing\Router;
 use function is_string;
 
 
+/**
+ * One form adds and edits a page, as Nette recommends (best-practices/creating-editing-form): the id of the edited page
+ * is persistent, so the submit knows it, and the factory attaches addSucceeded() or editSucceeded() by it.
+ */
 class PageControl extends BaseControl
 {
+	/** The page being edited, null while adding. */
+	#[Persistent]
+	public ?int $id = null;
+
+
 	public function __construct(
 		public Factory $factory,
 		private readonly PageRepository $pageRepository,
@@ -53,10 +68,22 @@ class PageControl extends BaseControl
 	}
 
 
+	/** Opens the empty form for a new page. */
+	#[Add]
+	#[Requires(ajax: true)]
+	public function handleAdd(): void
+	{
+		$this->id = null;
+		$this->redrawOffCanvas();
+	}
+
+
 	/**
-	 * Handles page edit.
+	 * Opens the form with the page; the id is set before the form is created, so it gets editSucceeded().
 	 * @throws Exception
+	 * @throws BadRequestException
 	 */
+	#[Edit]
 	#[Requires(ajax: true)]
 	public function handleEdit(int $id): void
 	{
@@ -65,6 +92,7 @@ class PageControl extends BaseControl
 			$this->error();
 		}
 
+		$this->id = $id;
 		$form = $this->getComponent('page');
 		$form->setDefaults((array) $item);
 
@@ -80,6 +108,7 @@ class PageControl extends BaseControl
 	 * @throws Exception
 	 * @throws InvalidLinkException
 	 */
+	#[Privilege('publish')]
 	#[Requires(methods: 'POST', ajax: true)]
 	public function handlePublish(int $id, bool $publish = true): void
 	{
@@ -99,7 +128,7 @@ class PageControl extends BaseControl
 
 
 	/** Returns the HTML of the content for the preview of the Texy toolbar; it only reads, the page is enough. */
-	#[Access]
+	#[View]
 	#[Requires(methods: 'POST', ajax: true)]
 	public function handlePreview(): void
 	{
@@ -160,8 +189,11 @@ class PageControl extends BaseControl
 	}
 
 
-	/** @throws InvalidLinkException */
-	#[Access('edit')]
+	/**
+	 * The form of a page; its submit needs only the page, addSucceeded() and editSucceeded() check their privilege.
+	 * @throws InvalidLinkException
+	 */
+	#[View]
 	protected function createComponentPage(): Form
 	{
 		$form = $this->factory->create();
@@ -198,14 +230,10 @@ class PageControl extends BaseControl
 			// the column is INT, a larger number would fail only in the database
 			->addRule($form::Range, 'The position in the menu must be from %d to %d.', [0, 2_147_483_647]);
 
-		$form->addHidden('id')
-			->setNullable()
-			->addRule($form::Integer);
-
 		$form->addSubmit('send', 'Send');
 		$form->onValidate[] = $this->validatePageForm(...);
-		$form->onSuccess[] = $this->processPageForm(...);
-		// errors found on the server (a reserved slug, those added by processPageForm()) are shown in the open offcanvas
+		$form->onSuccess[] = $this->id === null ? $this->addSucceeded(...) : $this->editSucceeded(...);
+		// errors found on the server (a reserved slug, those added by savePage()) are shown in the open offcanvas
 		$form->onError[] = fn() => $this->redrawOffCanvas();
 		return $form;
 	}
@@ -262,25 +290,55 @@ class PageControl extends BaseControl
 	}
 
 
-	/** @throws Exception */
-	private function processPageForm(Form $form, PageValues $values): void
+	/**
+	 * Inserts a new page; without the privilege publish it is a draft.
+	 * @throws ForbiddenRequestException
+	 */
+	private function addSucceeded(Form $form, PageValues $values): void
 	{
-		// without the privilege publish a new page is a draft and an edited one keeps its status
+		$this->requireAllowed('add');
 		if (!$this->isAllowed('publish')) {
-			$values->status = (int) $values->id > 0
-				? $this->pageRepository->table->get((int) $values->id)->record()->status ?? PageEntity::StatusDraft
-				: PageEntity::StatusDraft;
+			$values->status = PageEntity::StatusDraft;
 		}
 
-		try {
-			$message = (int) $values->id > 0 ? 'Update successful.' : 'Insert successful.';
+		$this->savePage($form, $values, 'Insert successful.');
+	}
 
+
+	/**
+	 * Updates the page of the persistent id, which must exist (a URL can be forged); without the privilege publish it
+	 * keeps its status.
+	 * @throws Exception
+	 * @throws BadRequestException
+	 */
+	private function editSucceeded(Form $form, PageValues $values): void
+	{
+		$this->requireAllowed('edit');
+		$page = $this->pageRepository->table->get((int) $this->id)->record();
+		if ($page === null) {
+			$this->error();
+		}
+
+		if (!$this->isAllowed('publish')) {
+			$values->status = $page->status;
+		}
+
+		$values->id = $page->id;
+		$this->savePage($form, $values, 'Update successful.');
+	}
+
+
+	/** Saves the page, then closes the form and leaves the edit (the id), so the next links add again. */
+	private function savePage(Form $form, PageValues $values, string $message): void
+	{
+		try {
 			$this->pageRepository->table->save($values);
 			$this->pageSlugs->clean();
 			$this->pageMenu->clean();
 			$this->addFlashMessage($message, Alert::Success);
 			$this->addRedraw($this->snippetMessage);
 
+			$this->id = null;
 			$form->reset();
 			$this->closeDialogs();
 			$this['dataGrid']->redrawDataGrid();

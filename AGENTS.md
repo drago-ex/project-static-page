@@ -38,10 +38,19 @@ are in `composer.json`.
 
 ## Permissions
 `BaseControl` uses `AccessCheck`; grid actions `setVisible($this->isAllowed(...))`,
-`addButton: $control->isAllowed('edit')` of `@datagrid-heading.latte`. Privileges of `Backend:Page`: `default`;
-`edit` (`createComponentPage`, the Edit of the row menu); `delete` (dialog, form, the Delete of the row menu and of the bar); `publish`
-(the menu of the status badge in the grid, `setState()` of drago-ex/datagrid, both ways); `export` (CSV). `openModal`, `openOffcanvas`, `preview` need only the page
-(`#[Access]`). project-permission reads the privileges from the code.
+`addButton: $control->isAllowed('add')` of `@datagrid-heading.latte` (its button calls `add!`). Privileges of
+`Backend:Page` (attributes of drago-ex/permission): `view` (the page); `add` (`handleAdd`, `#[Add]`); `edit`
+(`handleEdit`, `#[Edit]`, the Edit of the row menu); `delete` (`#[Delete]`: dialog, form, the Delete of the row menu
+and of the bar); `publish` (`#[Privilege('publish')]`, the menu of the status badge in the grid, `setState()` of
+drago-ex/datagrid, both ways); `export` (CSV). `openModal`, `preview` and the submit of the form need only the page
+(`#[View]`). project-permission reads the privileges from the code.
+
+One form adds and edits a page, as Nette recommends (best-practices/creating-editing-form): `PageControl` has
+`#[Persistent] public ?int $id` (no hidden `id` field); `handleAdd()` sets it to null, `handleEdit()` sets it before
+the form is created and fills the defaults; `createComponentPage()` builds the fields and attaches `addSucceeded()`
+or `editSucceeded()` by the id. Each starts with `requireAllowed()` of `AccessCheck` (403), `editSucceeded()` also
+loads the page of the id (`error()` for a missing one, the URL can be forged) and keeps its status without
+`publish`; `savePage()` sets the id back to null, so the following links add again.
 
 Every grid has inline filters and no row click that opens the form: a row has a menu of three dots (row actions of drago-ex/datagrid, `addActionEdit()` and `addActionDelete()`, the latter calls `handleDelete([$id])`), the bar under the table has the bulk actions (Export, Delete), a click anywhere on a row chooses it (`setRowClickAction('select')`), states are badges that are only read (`setBadges()`). The name of a row or bulk action is its privilege, and the control has a `handle<Name>()` method the callback calls, so `PrivilegeCatalog` finds the privilege; `export` comes from `DataGrid::handleExport()`. `BaseControl::handleDelete(array $ids)` opens one confirmation for all chosen items (`$deleteTitles`, the hidden field `ids` of the delete form) and `deleteItem()` runs for each. The state (published or draft, `handlePublish(int $id, bool $publish)`) is changed in its column by the menu of its badge (`setState()`), not by a bulk action. The grid has the columns Title, Updated at (date range filter) and Status last; the slug is only in the form.
 

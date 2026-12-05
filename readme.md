@@ -87,8 +87,9 @@ $this->template->menuPages = $this->pageMenu->getItems();
 ## Permissions
 
 The rules are in `Backend/Page/acl.neon` (resource `Backend:Page`, the administrator only) and
-`Front/Page/acl.neon` (resource `Front:Page`, everyone). The privileges of `Backend:Page` are `default`, `edit`
-and `delete`; buttons are shown only to those who may use them.
+`Front/Page/acl.neon` (resource `Front:Page`, everyone). The privileges of `Backend:Page` are `view` (the
+page), `add`, `edit`, `delete`, `publish` and `export`; buttons are shown only to those who may use them, so a role
+may add pages without editing others.
 [Project Permission](https://github.com/drago-ex/project-permission) gives them to other roles.
 
 The same files describe the privileges (`permissionLabels`) for the permissions page of [Project Permission](https://github.com/drago-ex/project-permission).

@@ -3,7 +3,8 @@ parameters:
 	# descriptions for the permissions page of drago-ex/project-permission
 	permissionLabels:
 		Backend:Page:
-			edit: 'Managing pages (adding and editing)'
+			add: Adding pages
+			edit: Editing pages
 			delete: Deleting pages
 			publish: 'Publishing pages (and taking them back to drafts)'
 			export: Exporting pages to CSV
