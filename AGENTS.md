@@ -39,7 +39,7 @@ are in `composer.json`.
 ## Permissions
 `BaseControl` uses `AccessCheck`; grid actions `setVisible($this->isAllowed(...))`,
 `addButton: $control->isAllowed('add')` of `@datagrid-heading.latte` (its button calls `add!`). Privileges of
-`Backend:Page` (attributes of drago-ex/permission): `view` (the page); `add` (`handleAdd`, `#[Add]`); `edit`
+`Backend:Page` (attributes of drago-ex/permission): `default` (the page); `add` (`handleAdd`, `#[Add]`); `edit`
 (`handleEdit`, `#[Edit]`, the Edit of the row menu); `delete` (`#[Delete]`: dialog, form, the Delete of the row menu
 and of the bar); `publish` (`#[Privilege('publish')]`, the menu of the status badge in the grid, `setState()` of
 drago-ex/datagrid, both ways); `export` (CSV). `openModal`, `preview` and the submit of the form need only the page

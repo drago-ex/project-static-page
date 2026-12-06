@@ -19,8 +19,8 @@ use Tracy\ILogger;
 
 
 /**
- * The privileges of the page administration (resource Backend:Page): "view", "add", "edit", "delete", "publish"
- * and "export"; isAllowed() of AccessCheck shows the buttons.
+ * The privileges of the page administration (resource Backend:Page): "default" (the page), "add", "edit", "delete",
+ * "publish" and "export"; isAllowed() of AccessCheck shows the buttons.
  * @property-read BaseTemplate $template
  */
 abstract class BaseControl extends ExtraControl

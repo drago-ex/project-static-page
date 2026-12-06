@@ -3,7 +3,7 @@ parameters:
 	# descriptions for the permissions page of drago-ex/project-permission
 	permissionLabels:
 		Front:Page:
-			view: Published page
+			default: Published page
 
 
 security:

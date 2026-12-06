@@ -11,6 +11,6 @@ final class PageMenu implements MenuProvider
 {
 	public function getItems(): array
 	{
-		return [new MenuItem('page', 'Static pages', 'Backend:Page:default', 'bi-file-earmark-text', section: 'content', order: 50)];
+		return [new MenuItem('page', 'Static pages', 'Backend:Page:default', 'bi-file-earmark-text', order: 50)];
 	}
 }
